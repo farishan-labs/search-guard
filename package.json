@@ -1,0 +1,13 @@
+{
+  "name": "@farishan-labs/search-guard",
+  "version": "1.0.0",
+  "description": "Filesystem search guard for Pi/OpenCode agents",
+  "keywords": ["pi-package"],
+  "license": "MIT",
+  "pi": {
+    "extensions": ["./adapters/pi/extensions/search-guard.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}
