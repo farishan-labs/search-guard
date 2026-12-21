@@ -8,7 +8,7 @@ Usage:
 import json, os, sys, datetime
 
 HOME = os.path.expanduser("~")
-LOG = os.path.join(HOME, ".optmem", "search-guard", "events.jsonl")
+LOG = os.path.join(HOME, ".search-guard", "events.jsonl")
 DOC = os.path.join(os.path.dirname(__file__), "..", "docs", "search-guard-decisions.md")
 
 def load_events():

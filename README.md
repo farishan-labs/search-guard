@@ -46,7 +46,7 @@ the package layout intact.
 
 ## Triage blocked events
 
-Blocked commands are appended to `~/.optmem/search-guard/events.jsonl`. Review
+Blocked commands are appended to `~/.search-guard/events.jsonl`. Review
 them with the helper:
 
 ```bash
@@ -54,7 +54,7 @@ python3 tools/triage-search-guard.py --report
 python3 tools/triage-search-guard.py --apply   # remove false positives
 ```
 
-True positives are recorded in `~/.optmem/search-guard/decisions.jsonl` and the
+True positives are recorded in `~/.search-guard/decisions.jsonl` and the
 event log is emptied after triage.
 
 ## Development

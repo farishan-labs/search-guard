@@ -1,6 +1,6 @@
 # Search-Guard Review Decisions
 
-Changelog of reviewed search-guard log entries. True positives intentionally kept are stored outside the log in `~/.optmem/search-guard/decisions.jsonl` (one JSON object per line), each annotated with the guard gate(s) that blocked it. The event log (`events.jsonl`) is emptied after triage.
+Changelog of reviewed search-guard log entries. True positives intentionally kept are stored outside the log in `~/.search-guard/decisions.jsonl` (one JSON object per line), each annotated with the guard gate(s) that blocked it. The event log (`events.jsonl`) is emptied after triage.
 
 ## Triage 2026-11-12
 

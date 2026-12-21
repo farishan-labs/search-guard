@@ -14,7 +14,7 @@ import hashlib
 from collections import Counter
 from pathlib import Path
 
-DEFAULT_LOG = Path.home() / ".optmem" / "search-guard" / "events.jsonl"
+DEFAULT_LOG = Path.home() / ".search-guard" / "events.jsonl"
 
 HEAVY_DIRS = ["node_modules", ".git", ".cache", "dist", "build", ".next", "target", "vendor", ".bun"]
 

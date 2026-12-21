@@ -429,12 +429,12 @@ export function wrapTimeout(command: string): string {
 
 // --- Self-improving guard log -----------------------------------------------
 // Every time the guard blocks a command, recordBlocked() appends a JSON line to
-// ~/.optmem/search-guard/events.jsonl. At the end of a session the agent reviews
+// ~/.search-guard/events.jsonl. At the end of a session the agent reviews
 // this log: delete entries that are false positives, or fix the guard / take a
 // todo note for genuine bugs. This is how the guard improves on each use.
 
 export function searchGuardLogDir(home: string): string {
-  return join(home || "", ".optmem", "search-guard");
+  return join(home || "", ".search-guard");
 }
 
 export function searchGuardLogPath(home: string): string {
