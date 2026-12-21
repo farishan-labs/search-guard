@@ -51,3 +51,18 @@ Changelog of reviewed search-guard log entries. True positives intentionally kep
 
 - `targetsHeavyDir` no longer counts heavy-dir mentions inside quoted exclusion globs or downstream `grep -v` filters.
 - `hasIndirectionOrTraversal` no longer treats an escaped dollar (`\$`) as shell indirection.
+
+
+## Triage 2026-12-21
+
+- Source events triaged: 265
+- False positives removed: 0
+- True positives recorded: 265 (in decisions.jsonl)
+- Event log now empty.
+
+### Gate breakdown (grounded in core/search-guard.ts functions)
+
+- `detectBroad`: 52
+- `heavyRisk`: 243
+- `hasIndirectionOrTraversal`: 6
+- `isBroadRoot(tool-path)` (grep/glob/find tool broad path): 0
