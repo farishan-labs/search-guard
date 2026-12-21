@@ -67,6 +67,42 @@ function extractInnerCommands(command: string): string[] {
   return inners;
 }
 
+// Extract commands embedded in shell command substitutions $(...) and backticks,
+// so searches hidden inside for-loops / variable assignments are still detected.
+function extractCommandSubstitutions(command: string): string[] {
+  const inners: string[] = [];
+  let i = 0;
+  while (i < command.length) {
+    if (command[i] === "$" && command[i + 1] === "(") {
+      let depth = 1;
+      let j = i + 2;
+      while (j < command.length && depth > 0) {
+        if (command[j] === "(") depth++;
+        else if (command[j] === ")") depth--;
+        if (depth === 0) break;
+        j++;
+      }
+      if (depth === 0) {
+        inners.push(command.slice(i + 2, j));
+        i = j + 1;
+        continue;
+      }
+    }
+    if (command[i] === "`") {
+      let j = i + 1;
+      while (j < command.length && command[j] !== "`") j++;
+      if (j < command.length) {
+        inners.push(command.slice(i + 1, j));
+        i = j + 1;
+        continue;
+      }
+    }
+    i++;
+  }
+  return inners;
+}
+
+
 function stripQuoted(command: string): string {
   return command.replace(/'[^']*'/g, " ").replace(/"(?:[^"\\]|\\.)*"/g, " ");
 }
@@ -76,6 +112,9 @@ export function isSearchCommand(command: string, _depth: number = 0): boolean {
   if (_depth > 4) return false;
   // Wrapped searches (sh -c 'find ...') count.
   for (const inner of extractInnerCommands(command)) {
+    if (isSearchCommand(inner, _depth + 1)) return true;
+  }
+  for (const inner of extractCommandSubstitutions(command)) {
     if (isSearchCommand(inner, _depth + 1)) return true;
   }
   // Ignore keywords that appear only inside quoted arguments (e.g. commit
@@ -220,6 +259,14 @@ export function isRecursive(command: string): boolean {
   for (const seg of segs) {
     if (segmentIsRecursive(seg)) return true;
   }
+  // Searches hidden inside command substitutions (e.g. `for f in $(find ...)`)
+  // still recurse; treat them as recursive so heavy-risk catches them.
+  for (const inner of extractCommandSubstitutions(command)) {
+    if (isRecursive(inner)) return true;
+    for (const name of ["find","rg","ripgrep","ag","ack","fd","fdfind","tree"]) {
+      if (new RegExp("\\b" + name + "\\b", "i").test(inner)) return true;
+    }
+  }
   return false;
 }
 
@@ -318,6 +365,14 @@ export function hasIndirectionOrTraversal(command: string, _depth: number = 0): 
   for (const inner of extractInnerCommands(command)) {
     if (hasIndirectionOrTraversal(inner, _depth + 1)) return true;
   }
+  // Command substitutions that embed a (recursive) search are indirection
+  // around a search (e.g. `for f in $(find ...)`); block so the agent rewrites
+  // as a direct, targeted search. Benign non-recursive substitutions such as
+  // `$(grep -c foo file)` are left alone.
+  for (const inner of extractCommandSubstitutions(command)) {
+    if (isRecursive(inner)) return true;
+    if (hasIndirectionOrTraversal(inner, _depth + 1)) return true;
+  }
   const segs = splitCommandSegments(command);
   for (const seg of segs) {
     if (!segmentHasSearchTool(seg)) continue;
@@ -345,6 +400,9 @@ export function detectBroad(command: string, cwd: string, home: string, _depth: 
   // Scoped indirection/traversal check (see hasIndirectionOrTraversal).
   if (hasIndirectionOrTraversal(command)) return true;
   for (const inner of extractInnerCommands(command)) {
+    if (detectBroad(inner, cwd, home, _depth + 1)) return true;
+  }
+  for (const inner of extractCommandSubstitutions(command)) {
     if (detectBroad(inner, cwd, home, _depth + 1)) return true;
   }
   const { rootRes, cdBroadRe } = buildBroadPatterns(home);
